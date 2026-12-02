@@ -123,7 +123,8 @@ module Timetable
     end
 
     def restore(schedule, previous)
-      previous.each { |lesson, _, _| schedule.unplace(lesson) }
+      # Nejdřív uvolnit všechna místa, pak teprve vracet – hodiny si mohly prohodit sloty.
+      previous.map(&:first).each { |lesson| schedule.unplace(lesson) }
       previous.each { |lesson, slot, room| schedule.place(lesson, slot, room) }
     end
 

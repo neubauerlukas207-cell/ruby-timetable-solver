@@ -37,7 +37,7 @@ module Timetable
       return result(:infeasible, nil, reasons) unless reasons.empty?
 
       prepare
-      status = catch(:node_limit) { backtrack ? :solved : :infeasible }
+      status = catch(:node_limit) { search? ? :solved : :infeasible }
       case status
       when :solved
         result(:solved, @schedule, [])
@@ -72,7 +72,7 @@ module Timetable
       @nodes = 0
     end
 
-    def backtrack
+    def search?
       return true if @remaining.zero?
 
       @nodes += 1
@@ -83,7 +83,7 @@ module Timetable
         slot, room = value.divmod(@nrooms)
         mark = @trail.size
         assign(lesson, slot, room)
-        return true if forward_check(lesson, slot, room) && backtrack
+        return true if forward_check?(lesson, slot, room) && search?
 
         unassign(lesson)
         undo_to(mark)
@@ -120,30 +120,30 @@ module Timetable
       @remaining += 1
     end
 
-    def forward_check(lesson, slot, room)
+    def forward_check?(lesson, slot, room)
       @neighbors[lesson.index].each do |mi|
         next if @assigned[mi]
 
         other = @lessons[mi]
         ok = if other.group == lesson.group
                later = other.ordinal > lesson.ordinal
-               prune(mi) { |s, _| later ? s <= slot : s >= slot }
+               prune?(mi) { |s, _| later ? s <= slot : s >= slot }
              else
-               prune(mi) { |s, _| s == slot }
+               prune?(mi) { |s, _| s == slot }
              end
         return false unless ok
       end
 
       @room_users[room].each do |mi|
         next if @assigned[mi]
-        return false unless prune(mi) { |s, r| s == slot && r == room }
+        return false unless prune?(mi) { |s, r| s == slot && r == room }
       end
       true
     end
 
     # Odstraní z domény hodnoty, pro které blok vrátí true. Původní doménu
     # uloží na trail, aby šla při návratu obnovit. Vrací false při prázdné doméně.
-    def prune(index)
+    def prune?(index)
       domain = @domains[index]
       kept = domain.reject { |v| yield(*v.divmod(@nrooms)) }
       return true if kept.size == domain.size

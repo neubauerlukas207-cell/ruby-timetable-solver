@@ -115,7 +115,8 @@ module Timetable
       schedule = result.schedule
       @out.puts Renderers::Terminal.new(schedule).render(view: @options[:view])
       stats = result.stats
-      @out.puts format("Backtracking: %<nodes>d uzlů, žíhání: %<it>d iterací, "                        "penalizace %<from>s → %<to>s, %<t>.2f s",
+      @out.puts format("Backtracking: %<nodes>d uzlů, žíhání: %<it>d iterací, " \
+                       "penalizace %<from>s → %<to>s, %<t>.2f s",
                        nodes: stats[:nodes], it: stats.fetch(:iterations, 0),
                        from: stats[:initial_cost], to: stats[:final_cost], t: elapsed)
       if @options[:html]

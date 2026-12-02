@@ -50,10 +50,14 @@ RSpec.describe Timetable::Solver do
         "rooms" => [{ "id" => "a", "capacity" => 30 }, { "id" => "b", "capacity" => 30 }],
         "teachers" => [{ "id" => "t1" }, { "id" => "t2" }],
         "classes" => [
-          { "id" => "1A", "size" => 20, "lessons" => [{ "subject" => "M", "teacher" => "t1", "hours" => 3 },
-                                                    { "subject" => "M", "teacher" => "t2", "hours" => 3 }] },
-          { "id" => "1B", "size" => 20, "lessons" => [{ "subject" => "M", "teacher" => "t2", "hours" => 3 },
-                                                    { "subject" => "M", "teacher" => "t1", "hours" => 3 }] }
+          { "id" => "1A", "size" => 20, "lessons" => [
+            { "subject" => "M", "teacher" => "t1", "hours" => 3 },
+            { "subject" => "M", "teacher" => "t2", "hours" => 3 }
+          ] },
+          { "id" => "1B", "size" => 20, "lessons" => [
+            { "subject" => "M", "teacher" => "t2", "hours" => 3 },
+            { "subject" => "M", "teacher" => "t1", "hours" => 3 }
+          ] }
         ]
       )
       result = solve(problem)
@@ -78,7 +82,7 @@ RSpec.describe Timetable::Solver do
 
     it "odhalí přeplněnou třídu" do
       problem = build_problem(
-        "classes" => [{ "id" => "1A", "size" => 20, "unavailable" => ["Po", "Út"],
+        "classes" => [{ "id" => "1A", "size" => 20, "unavailable" => %w[Po Út],
                         "lessons" => [{ "subject" => "M", "teacher" => "t1", "hours" => 5 }] }]
       )
       expect(solve(problem).reasons).to include(a_string_matching(/třída 1A: 5 h, ale jen 4/))
@@ -95,7 +99,8 @@ RSpec.describe Timetable::Solver do
           { "id" => "1B", "size" => 20, "lessons" => [{ "subject" => "CH", "teacher" => "t2", "hours" => 2 }] }
         ]
       )
-      expect(solve(problem).reasons).to eq(["učebna lab: 4 h může proběhnout jen v ní, ale má jen 3 použitelných slotů"])
+      expect(solve(problem).reasons)
+        .to eq(["učebna lab: 4 h může proběhnout jen v ní, ale má jen 3 použitelných slotů"])
     end
 
     it "dokáže neřešitelnost vyčerpávajícím prohledáním, když jednoduché podmínky projdou" do

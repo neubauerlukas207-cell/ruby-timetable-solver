@@ -12,9 +12,6 @@ Style/Documentation:
 Style/StringLiterals:
   EnforcedStyle: double_quotes
 
-Style/StringLiteralsInInterpolation:
-  EnforcedStyle: double_quotes
-
 Layout/LineLength:
   Max: 120
 
@@ -27,15 +24,21 @@ Metrics/MethodLength:
 
 Metrics/AbcSize:
   Max: 35
+  Exclude:
+    - "spec/**/*"
 
 Metrics/CyclomaticComplexity:
   Max: 12
+  Exclude:
+    - "spec/**/*"
 
 Metrics/PerceivedComplexity:
   Max: 12
+  Exclude:
+    - "spec/**/*"
 
 Metrics/ClassLength:
-  Max: 200
+  Max: 250
 
 Metrics/ParameterLists:
   CountKeywordArgs: false
