@@ -4,7 +4,7 @@ module Timetable
   # Lokální zlepšování platného rozvrhu simulovaným žíháním.
   #
   # Tahy zachovávají všechna tvrdá omezení – neplatný tah se rovnou zahodí:
-  #   - přesun: hodina dostane jiný slot (a případně učebnu) ze své domény,
+  #   - přesun: hodina dostane jiný slot a nejvhodnější volnou učebnu,
   #   - výměna: dvě hodiny téže třídy si prohodí sloty.
   # Změna penalizace se počítá jen z dotčených dvojic (třída, den) a
   # (učitel, den). Horší tah se přijme s pravděpodobností exp(-Δ / T),
@@ -72,10 +72,9 @@ module Timetable
     def propose_move(schedule)
       lesson = @problem.lessons.sample(random: @rng)
       slot = lesson.allowed_slots.sample(random: @rng)
-      room = lesson.allowed_rooms.sample(random: @rng)
-      return nil if slot == schedule.slot_of[lesson.index] && room == schedule.room_of[lesson.index]
+      return nil if slot == schedule.slot_of[lesson.index]
 
-      [[lesson, slot, room]]
+      [[lesson, slot, nil]]
     end
 
     def propose_swap(schedule)
@@ -130,7 +129,7 @@ module Timetable
 
     def pick_room(schedule, lesson, slot, preferred)
       return nil unless lesson.slot_allowed?(slot)
-      return preferred if lesson.room_allowed?(preferred) && schedule.free?(lesson, slot, preferred)
+      return preferred if preferred && lesson.room_allowed?(preferred) && schedule.free?(lesson, slot, preferred)
 
       lesson.allowed_rooms.find { |r| schedule.free?(lesson, slot, r) }
     end

@@ -1,4 +1,5 @@
 # Ukázková škola: 4 třídy, 7 učitelů, 7 učeben, 100 hodin týdně.
+name: Rozvrh ukázkové školy
 days: [Po, Út, St, Čt, Pá]
 periods: 6
 

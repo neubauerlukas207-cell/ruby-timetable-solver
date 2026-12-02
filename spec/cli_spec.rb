@@ -59,7 +59,7 @@ RSpec.describe Timetable::CLI do
       expect(out).to include("HTML uloženo do #{path}")
       expect(html).to start_with("<!doctype html>")
       expect(html.scan("<table>").size).to eq(4 + 7)
-      expect(html).to include("Třída 1A", "Novák", "Matematika")
+      expect(html).to include("<title>Rozvrh ukázkové školy</title>", "Třída 1A", "Novák", "Matematika")
     end
   end
 

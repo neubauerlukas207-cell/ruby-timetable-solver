@@ -10,9 +10,10 @@ module Timetable
       teacher_avoid: 4
     }.freeze
 
-    attr_reader :days, :periods, :rooms, :teachers, :subjects, :classes, :lessons, :weights
+    attr_reader :name, :days, :periods, :rooms, :teachers, :subjects, :classes, :lessons, :weights
 
-    def initialize(days:, periods:, rooms:, teachers:, subjects:, classes:, lessons:, weights: {})
+    def initialize(days:, periods:, rooms:, teachers:, subjects:, classes:, lessons:, weights: {}, name: "Rozvrh")
+      @name = name
       @days = days.freeze
       @periods = periods
       @rooms = rooms.freeze

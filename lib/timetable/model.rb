@@ -23,7 +23,8 @@ module Timetable
   # group spojuje navzájem zaměnitelné hodiny (stejná třída, předmět a učitel),
   # ordinal je pořadí uvnitř skupiny – solver ho využívá k odstranění symetrií.
   # Doména hodiny je kartézský součin allowed_slots × allowed_rooms: dostupnost
-  # závisí jen na čase, kapacita a vybavení jen na učebně.
+  # závisí jen na čase, kapacita a vybavení jen na učebně. allowed_rooms jsou
+  # seřazené od nejvhodnější učebny.
   Lesson = Data.define(:index, :school_class, :subject, :teacher, :group, :ordinal,
                        :allowed_slots, :allowed_rooms) do
     def slot_allowed?(slot) = allowed_slots.include?(slot)

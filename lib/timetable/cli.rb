@@ -120,7 +120,7 @@ module Timetable
                        nodes: stats[:nodes], it: stats.fetch(:iterations, 0),
                        from: stats[:initial_cost], to: stats[:final_cost], t: elapsed)
       if @options[:html]
-        File.write(@options[:html], Renderers::Html.new(schedule).render)
+        File.write(@options[:html], Renderers::Html.new(schedule, title: schedule.problem.name).render)
         @out.puts "HTML uloženo do #{@options[:html]}"
       end
       EXIT_OK

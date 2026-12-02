@@ -40,8 +40,8 @@ module Timetable
       lessons = build_lessons(classes, curriculum, rooms, teachers, subjects)
       fail_if_errors
 
-      Problem.new(days: @days, periods: @periods, rooms:, teachers:, subjects:,
-                  classes:, lessons:, weights:)
+      Problem.new(name: @data.fetch("name", "Rozvrh").to_s, days: @days, periods: @periods,
+                  rooms:, teachers:, subjects:, classes:, lessons:, weights:)
     end
 
     private
@@ -268,10 +268,12 @@ module Timetable
       end.freeze
     end
 
+    # Vyhovující učebny seřazené od nejvhodnější: bez nepotřebného vybavení
+    # a co nejmenší, aby laboratoře a velké místnosti zůstaly volné.
     def allowed_rooms(klass, subject, rooms)
-      rooms.select do |r|
-        r.capacity >= klass.size && (subject.requires - r.features).empty?
-      end.map(&:index).freeze
+      rooms.select { |r| r.capacity >= klass.size && (subject.requires - r.features).empty? }
+           .sort_by { |r| [(r.features - subject.requires).size, r.capacity, r.index] }
+           .map(&:index).freeze
     end
   end
 end
