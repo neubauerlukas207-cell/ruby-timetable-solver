@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Testy (RSpec)
+        run: bundle exec rspec
+
+      - name: Lint (RuboCop)
+        run: bundle exec rubocop --format github --format progress
+
+      - name: Smoke test příkazové řádky
+        run: |
+          set -euo pipefail
+          mkdir -p out
+
+          # ukázková škola: rozvrh se najde, vypíše a uloží jako HTML
+          bin/timetable solve examples/school.yml --seed 42 --html out/rozvrh.html | tee out/rozvrh.txt
+          grep -q "Třída 1A (28 žáků)" out/rozvrh.txt
+          grep -q "Penalizace měkkých omezení" out/rozvrh.txt
+          grep -q "<h3>Třída 2B" out/rozvrh.html
+
+          # JSON výstup: 100 hodin a žádná kolize učitele, třídy ani učebny
+          bin/timetable solve examples/school.yml --seed 42 --json > out/rozvrh.json
+          ruby -rjson -e '
+            lessons = JSON.parse(File.read("out/rozvrh.json")).fetch("lessons")
+            abort "čekáno 100 hodin, je #{lessons.size}" unless lessons.size == 100
+            %w[class teacher room].each do |key|
+              slots = lessons.map { |l| [l[key], l["day"], l["period"]] }
+              abort "kolize: #{key}" unless slots.uniq.size == slots.size
+            end
+            puts "JSON OK"
+          '
+
+          # stejný seed => stejný výsledek
+          bin/timetable solve examples/school.yml --seed 42 --json | cmp - out/rozvrh.json
+
+          # neřešitelný vstup vrátí kód 2
+          set +e
+          bin/timetable solve examples/impossible.yml 2> out/err.txt
+          code=$?
+          set -e
+          test "$code" -eq 2
+          grep -q "učitel maly: 8 h" out/err.txt
+
+      - name: Ukázkový rozvrh do souhrnu běhu
+        if: always()
+        run: |
+          {
+            echo '```'
+            cat out/rozvrh.txt 2>/dev/null | head -40
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rozvrh
+          path: |
+            out/
+            Gemfile.lock
