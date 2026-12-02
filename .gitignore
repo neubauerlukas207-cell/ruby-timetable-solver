@@ -1,0 +1,21 @@
+# Bundler
+/.bundle/
+/vendor/bundle/
+
+# Výstupy
+/out/
+*.html
+!docs/*.html
+/coverage/
+/tmp/
+.rspec_status
+
+# Editor a systém
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Tajné soubory
+.env
+.claude/settings.local.json
