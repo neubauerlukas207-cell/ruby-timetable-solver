@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -71,6 +75,27 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: rozvrh
-          path: |
-            out/
-            Gemfile.lock
+          path: out/
+
+      # Ukázkový HTML export jako živé demo na GitHub Pages
+      - name: Připravit stránku s ukázkou
+        run: |
+          mkdir -p site
+          cp out/rozvrh.html site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
