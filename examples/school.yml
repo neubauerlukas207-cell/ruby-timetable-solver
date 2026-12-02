@@ -1,0 +1,112 @@
+# Ukázková škola: 4 třídy, 7 učitelů, 7 učeben, 100 hodin týdně.
+days: [Po, Út, St, Čt, Pá]
+periods: 6
+
+# Výchozí limit hodin jednoho předmětu za den (lze přepsat u předmětu).
+max_per_day: 2
+
+# Váhy měkkých omezení v penalizační funkci.
+weights:
+  class_gap: 10        # díra v rozvrhu třídy
+  teacher_gap: 3       # díra v rozvrhu učitele
+  subject_overload: 8  # hodina předmětu nad max_per_day
+  teacher_avoid: 4     # hodina ve slotu, kterému se učitel chce vyhnout
+
+rooms:
+  - { id: "101", capacity: 30 }
+  - { id: "102", capacity: 30 }
+  - { id: "103", capacity: 30 }
+  - { id: "104", capacity: 32 }
+  - { id: lab, capacity: 32, features: [lab] }
+  - { id: PC, capacity: 32, features: [computers] }
+  - { id: gym, capacity: 60, features: [gym] }
+
+teachers:
+  - id: novak
+    name: Novák
+    unavailable: ["Pá:5-6"]     # tvrdé omezení
+    avoid: ["Po:1"]             # preference (měkké omezení)
+  - id: svobodova
+    name: Svobodová
+    avoid: ["Pá:4-6"]
+  - id: dvorak
+    name: Dvořák
+    unavailable: ["St"]         # ve středu neučí
+  - id: cerna
+    name: Černá
+    avoid: ["Po:6", "Čt:6"]
+  - id: prochazka
+    name: Procházka
+    avoid: ["Út:1"]
+  - id: kucera
+    name: Kučera
+    unavailable: ["Čt:1-3"]
+  - id: horak
+    name: Horák
+
+subjects:
+  - { id: CJ, name: Český jazyk, max_per_day: 1 }
+  - { id: M, name: Matematika, max_per_day: 1 }
+  - { id: AJ, name: Anglický jazyk, max_per_day: 1 }
+  - { id: F, name: Fyzika }
+  - { id: CH, name: Chemie, requires: [lab] }
+  - { id: BI, name: Biologie, requires: [lab] }
+  - { id: D, name: Dějepis }
+  - { id: ZE, name: Zeměpis }
+  - { id: IVT, name: Informatika, requires: [computers] }
+  - { id: TV, name: Tělesná výchova, requires: [gym] }
+
+classes:
+  - id: 1A
+    size: 28
+    lessons:
+      - { subject: CJ, teacher: svobodova, hours: 4 }
+      - { subject: M, teacher: novak, hours: 4 }
+      - { subject: AJ, teacher: dvorak, hours: 3 }
+      - { subject: F, teacher: cerna, hours: 2 }
+      - { subject: CH, teacher: prochazka, hours: 2 }
+      - { subject: BI, teacher: prochazka, hours: 2 }
+      - { subject: D, teacher: dvorak, hours: 2 }
+      - { subject: ZE, teacher: cerna, hours: 2 }
+      - { subject: IVT, teacher: horak, hours: 2 }
+      - { subject: TV, teacher: kucera, hours: 2 }
+  - id: 1B
+    size: 30
+    lessons:
+      - { subject: CJ, teacher: svobodova, hours: 4 }
+      - { subject: M, teacher: novak, hours: 4 }
+      - { subject: AJ, teacher: dvorak, hours: 3 }
+      - { subject: F, teacher: cerna, hours: 2 }
+      - { subject: CH, teacher: prochazka, hours: 2 }
+      - { subject: BI, teacher: prochazka, hours: 2 }
+      - { subject: D, teacher: dvorak, hours: 2 }
+      - { subject: ZE, teacher: cerna, hours: 2 }
+      - { subject: IVT, teacher: horak, hours: 2 }
+      - { subject: TV, teacher: kucera, hours: 2 }
+  - id: 2A
+    size: 26
+    lessons:
+      - { subject: CJ, teacher: svobodova, hours: 4 }
+      - { subject: M, teacher: novak, hours: 4 }
+      - { subject: AJ, teacher: dvorak, hours: 3 }
+      - { subject: F, teacher: cerna, hours: 2 }
+      - { subject: CH, teacher: prochazka, hours: 2 }
+      - { subject: BI, teacher: prochazka, hours: 2 }
+      - { subject: D, teacher: kucera, hours: 2 }
+      - { subject: ZE, teacher: cerna, hours: 2 }
+      - { subject: IVT, teacher: horak, hours: 2 }
+      - { subject: TV, teacher: kucera, hours: 2 }
+  - id: 2B
+    size: 31
+    unavailable: ["Pá:6"]
+    lessons:
+      - { subject: CJ, teacher: svobodova, hours: 4 }
+      - { subject: M, teacher: novak, hours: 4 }
+      - { subject: AJ, teacher: dvorak, hours: 3 }
+      - { subject: F, teacher: cerna, hours: 2 }
+      - { subject: CH, teacher: prochazka, hours: 2 }
+      - { subject: BI, teacher: prochazka, hours: 2 }
+      - { subject: D, teacher: kucera, hours: 2 }
+      - { subject: ZE, teacher: cerna, hours: 2 }
+      - { subject: IVT, teacher: horak, hours: 2 }
+      - { subject: TV, teacher: kucera, hours: 2 }

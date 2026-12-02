@@ -1,0 +1,33 @@
+# Neřešitelné zadání: učitel má 8 hodin, ale učit může jen v pondělí (6 slotů)
+# a chemie potřebuje laboratoř, do které se třída 3C nevejde.
+days: [Po, Út, St, Čt, Pá]
+periods: 6
+
+rooms:
+  - { id: "201", capacity: 30 }
+  - { id: lab, capacity: 20, features: [lab] }
+
+teachers:
+  - id: maly
+    name: Malý
+    unavailable: ["Út", "St", "Čt", "Pá"]
+  - id: velka
+    name: Velká
+
+subjects:
+  - { id: M, name: Matematika }
+  - { id: CH, name: Chemie, requires: [lab] }
+
+classes:
+  - id: 3A
+    size: 25
+    lessons:
+      - { subject: M, teacher: maly, hours: 4 }
+  - id: 3B
+    size: 25
+    lessons:
+      - { subject: M, teacher: maly, hours: 4 }
+  - id: 3C
+    size: 24
+    lessons:
+      - { subject: CH, teacher: velka, hours: 2 }
